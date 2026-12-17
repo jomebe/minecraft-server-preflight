@@ -1,0 +1,55 @@
+# Minecraft Server Preflight
+
+A free, read-only inventory for Minecraft Java server updates. Compare the layout of a stopped server with an extracted backup before you start a test restore. One Node.js file, no packages, no network requests.
+
+## Quick start
+
+Download [preflight.cjs](./preflight.cjs) and run it with Node.js 20 or newer. Point it at the folder containing your server.properties file.
+
+    node preflight.cjs "D:\server"
+    node preflight.cjs "D:\test-restore"
+
+On Linux or macOS you can also compare the reports directly.
+
+    node preflight.cjs /srv/minecraft > before.txt
+    node preflight.cjs /tmp/test-restore > restored.txt
+    diff -u before.txt restored.txt
+
+### Example
+
+    Minecraft Java | pre-update inventory
+    server.properties: present
+    World folders with level.dat: 2
+      "other" / DIM-1
+      "world" / region, playerdata
+    mods: 1 JAR
+    plugins: 1 JAR
+    Disabled JARs (.jar.disabled): 1
+    Check custom paths separately. Test a restore before replacing live files.
+
+If the original has two world folders and the restored copy has none, first check whether the ZIP added a wrapper directory. If the path is right, check your backup exclusions. A missing playerdata folder deserves a closer look if it existed before.
+
+## What the report covers
+
+- Checks for server.properties without opening it or printing its values.
+- Finds direct child folders containing level.dat. Lists familiar subdirectories, including DIM-1 and DIM1.
+- Counts top-level JAR files in mods and plugins and reports disabled files separately.
+- Skips symlink entries and nested mod folders. Check nonstandard world locations manually.
+- Reports world folder names. Review them before sharing a report.
+
+Matching counts do not guarantee matching files. Always boot a separate test copy with the correct server version and check a known build, inventory and dimension before switching over. Keep your original backup.
+
+Run the fixture test with **node --test preflight.test.cjs**. It creates and removes a temporary mock server.
+
+## 한국어 안내
+
+서버를 정상 종료한 뒤 원본 폴더와 백업을 별도로 풀어 둔 폴더에서 각각 실행하세요. 월드 수, 플레이어 데이터 폴더 유무, 모드와 플러그인 수를 비교할 수 있습니다. 파일 내용과 호환성은 검사하지 않으므로 별도 환경에서 복원 테스트도 진행하세요.
+
+## Optional tools from this project's creator
+
+I also sell two offline tools for the same update workflow. Neither is required to use this script.
+
+- [Restore Check · $5](https://buymeacoffee.com/donghwa707e/e/611394) checks a backup ZIP against its recorded sizes and CRC32 values before extraction.
+- [Jar Ledger · $5](https://buymeacoffee.com/donghwa707e/e/611398) compares JAR files by SHA-256 when counts alone look identical.
+
+Created with AI assistance. Unofficial project, unaffiliated with Mojang or Microsoft.
