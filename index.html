@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minecraft Java server update checklist | Server Preflight</title>
+<meta name="description" content="Free interactive Minecraft server maintenance checklist. Rehearse a restore, compare mod inventories, plan rollback and export a Markdown handoff.">
+<style>
+*{box-sizing:border-box}body{background:#f5f4ed;color:#182c26;font:17px/1.5 system-ui;margin:auto;padding:4vw;max-width:1130px}
+header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}header{border-bottom:1px solid #c3ccc2;padding-bottom:18px}header b{letter-spacing:-.5px}
+a{color:#126548;text-underline-offset:4px}h1{font-size:clamp(40px,5.8vw,70px);letter-spacing:-.065em;line-height:1;margin:36px 0 16px}p{max-width:68ch;color:#4f605a}
+main{display:grid;grid-template-columns:1.8fr 1fr;align-items:start;gap:30px;margin:34px 0}section,aside{border-radius:16px;padding:22px}section{background:white;margin-bottom:16px}h2{font-size:21px;margin:0 0 10px;letter-spacing:-.5px}em{font:700 14px monospace;color:#126548;font-style:normal;margin-right:10px}
+label{display:flex;align-items:start;gap:12px;padding:14px 0;border-top:1px solid #e6ebe6;cursor:pointer}input{width:20px;height:20px;accent-color:#126548;flex:none}label:has(:checked){color:#60796c}aside{background:#173a31;color:white;position:sticky;top:20px}aside p,aside small{color:#c4d7d0}aside a{color:#bbf4cf}strong{font-size:34px;letter-spacing:-1.6px}progress{width:100%;accent-color:#adf298}button{background:#c5f3a8;border:none;padding:13px 18px;border-radius:8px;color:#173a31;cursor:pointer;font:bold 16px system-ui}button+button{background:#35564c;color:white}footer{font-size:14px;border-top:1px solid #c3ccc2;padding:18px 0}small{display:block;font-size:14px;margin:16px 0}
+@media(max-width:750px){main{display:flex;flex-direction:column;gap:12px}aside{position:static;order:-1;width:100%}section,aside{padding:16px}aside p{margin:8px 0}}
+@media print{main{display:block}aside{position:static}button{display:none}section{break-inside:avoid}}
+</style></head>
+<body>
+<header><b>◆ &nbsp; SERVER PREFLIGHT</b><a href="https://github.com/jomebe/minecraft-server-preflight">Free inventory script ↗</a></header>
+<h1>Rehearse the restore.<br>Then update the server.</h1>
+<p>A free run sheet for Minecraft Java admins. Check each step yourself and export the remaining work for the next operator. No sign-in, uploads or server access.</p>
+<main><div>
+<section><h2><em>01</em> Before the maintenance window</h2>
+<label><input type="checkbox">Record the working Java version, server build, loader, startup flags and exact mod or plugin versions.</label>
+<label><input type="checkbox">Set a rollback deadline and decide who can call a stop. Announce when player access will close.</label>
+<label><input type="checkbox">Record a baseline from a normal busy period. Note player count, tick times and recurring log warnings.</label></section>
+<section><h2><em>02</em> Protect the original</h2>
+<label><input type="checkbox">Stop the server cleanly and wait for it to exit. Pause any automatic restarts.</label>
+<label><input type="checkbox">Back up every world, configuration, plugin data and external database consistently. Keep an untouched copy off the server.</label>
+<label><input type="checkbox">Test the archive and extract into an empty folder. Compare the original and restored inventory, including custom paths.</label></section>
+<section><h2><em>03</em> Rehearse on a separate copy</h2>
+<label><input type="checkbox">Isolate ports, storage, databases and outgoing integrations from production. Keep test access private.</label>
+<label><input type="checkbox">Boot the restored copy on the old build. Verify a known landmark, inventory, permissions and relevant dimensions.</label>
+<label><input type="checkbox">Stop the test copy, apply the update and compare JAR hashes. Investigate unexpected changes even when counts match.</label>
+<label><input type="checkbox">Boot twice on the new build. Check startup errors, save persistence and behavior under comparable load.</label></section>
+<section><h2><em>04</em> Decide and hand off</h2>
+<label><input type="checkbox">Make the go or rollback decision. If rolling back, restore matching old files and data together. Never downgrade a converted world in place.</label>
+<label><input type="checkbox">Verify the live target, restore normal access and restart policy, then compare warnings and tick times with the baseline.</label></section>
+</div>
+<aside><div class="row"><strong id="score">0 / 12</strong><span>checked</span></div>
+<progress max="12" value="0" aria-label="Steps checked"></progress>
+<p id="next" aria-live="polite">First open step: 01</p>
+<div class="row"><button id="download">Export Markdown</button><button id="print">Print</button></div>
+<small>Export before closing. This page does not save your checks or verify your server.</small>
+<a href="https://github.com/jomebe/minecraft-server-preflight#optional-tools-from-this-projects-creator">Optional paid tools by the creator ↗</a>
+</aside></main>
+<footer>Independent project. AI-assisted. Not approved by Mojang or Microsoft.<a href="https://github.com/jomebe/minecraft-server-preflight/issues">Report a problem</a></footer>
+<script>
+const boxes=[...document.querySelectorAll('input')];
+const statusLine=document.querySelector('#next');
+function update(){
+ const count=boxes.filter(box=>box.checked).length;
+ document.querySelector('#score').textContent=count+' / '+boxes.length;
+ document.querySelector('progress').value=count;
+ const first=boxes.findIndex(box=>!box.checked);
+ statusLine.textContent=first<0?'All steps marked. Review the actual results before reopening.':'Next open step '+(first+1)+' • '+boxes[first].closest('section').querySelector('h2').innerText;
+}
+boxes.forEach(box=>box.onchange=update);
+window.onpageshow=update;
+document.querySelector('#print').onclick=()=>window.print();
+document.querySelector('#download').onclick=()=>{
+ const steps=[...document.querySelectorAll('h2,label')].map(e=>e.tagName==='H2'?'\n## '+e.innerText:'- ['+(e.querySelector('input').checked?'x':' ')+'] '+e.innerText.trim());
+ const report=['# Java server maintenance handoff',new Date().toISOString(),'Operator-assessed. No automatic server checks.',...steps,'','Decision and outstanding risks:',''].join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report],{type:'text/markdown'}));a.download='maintenance-handoff.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+</script></body></html>

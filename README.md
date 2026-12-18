@@ -2,6 +2,8 @@
 
 A free, read-only inventory for Minecraft Java server updates. Compare the layout of a stopped server with an extracted backup before you start a test restore. One Node.js file, no packages, no network requests.
 
+**[Open the free 12-step maintenance checklist](https://jomebe.github.io/minecraft-server-preflight/)** to plan a rollback, rehearse the restore and export a Markdown handoff. No install or server access required. Save the export before closing the tab.
+
 ## Quick start
 
 Download [preflight.cjs](./preflight.cjs) and run it with Node.js 20 or newer. Point it at the folder containing your server.properties file.
@@ -47,9 +49,10 @@ Run the fixture test with **node --test preflight.test.cjs**. It creates and rem
 
 ## Optional tools from this project's creator
 
-I also sell two offline tools for the same update workflow. Neither is required to use this script.
+I made this checklist and inventory script with AI assistance. I also sell three offline tools for individual parts of an update. The checklist and script work without them.
 
 - [Restore Check · $5](https://buymeacoffee.com/donghwa707e/e/611394) checks a backup ZIP against its recorded sizes and CRC32 values before extraction.
 - [Jar Ledger · $5](https://buymeacoffee.com/donghwa707e/e/611398) compares JAR files by SHA-256 when counts alone look identical.
+- [Tick Atlas · $5](https://buymeacoffee.com/donghwa707e/e/611809) groups English "Can't keep up!" warnings from one Java server log into time windows. Compare similar periods before and after an update. Warning counts alone cannot tell you TPS or the cause of lag.
 
 Created with AI assistance. Unofficial project, unaffiliated with Mojang or Microsoft.
